@@ -15,10 +15,35 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            native: x86_64-linux
+          - os: ubuntu-24.04-arm
+            native: aarch64-linux
+          - os: macos-15
+            native: x86_64-macos
+          - os: macos-15-arm64
+            native: aarch64-macos
+          - os: windows-2025
+            native: x86_64-windows
+          - os: windows-11-arm
+            native: aarch64-windows
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.native }}
+
+      # The fork commits Linux artifacts only. Fetch the host's from its release.
+      - name: fetch native library
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "OPENTUI_LIB_DIR=$(sh scripts/fetch-native.sh ${{ matrix.native }})" >> "$GITHUB_ENV"
 
       - name: format
         run: cargo fmt --check
@@ -38,6 +63,6 @@ jobs:
       - name: upload binary
         uses: actions/upload-artifact@v4
         with:
-          name: tedit-linux-x86_64
-          path: target/release/tedit
+          name: tedit-${{ matrix.native }}
+          path: target/release/tedit*
           if-no-files-found: error

@@ -2,4 +2,5 @@
 .*
 !.github/
 !.gitignore
+!.gitattributes
 AGENTS.local.md

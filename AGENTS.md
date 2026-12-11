@@ -1,6 +1,19 @@
 # tedit
 
-A terminal text editor/IDE in Rust, built on the [OpenTUI fork](https://github.com/clarkarch/opentui-fork) crate.
+A cross-platform terminal text editor/IDE in Rust, built on the [OpenTUI fork](https://github.com/clarkarch/opentui-fork) crate.
+
+## Platforms
+
+Linux (x64 and arm64; glibc released, musl buildable), macOS (x64 and arm64, released as a universal binary), and
+Windows (x64 and arm64, MSVC).
+
+Only Linux commits native artifacts. On macOS and Windows, point `OPENTUI_LIB_DIR` at the fetched artifacts before building:
+
+```sh
+export OPENTUI_LIB_DIR=$(sh scripts/fetch-native.sh x86_64-macos)
+```
+
+Use `aarch64-macos` on Apple silicon and `x86_64-windows` or `aarch64-windows` on Windows. Linux needs nothing.
 
 ## Rules
 

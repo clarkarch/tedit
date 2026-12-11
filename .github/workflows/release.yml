@@ -1,0 +1,127 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            native: x86_64-linux
+            archive: tar.gz
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            native: aarch64-linux
+            archive: tar.gz
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            native: x86_64-windows
+            archive: zip
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            native: aarch64-windows
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.native }}
+
+      - name: fetch native library
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "OPENTUI_LIB_DIR=$(sh scripts/fetch-native.sh ${{ matrix.native }})" >> "$GITHUB_ENV"
+
+      - name: build
+        run: cargo build --release --locked --all-features
+
+      - name: package
+        if: matrix.archive == 'tar.gz'
+        run: |
+          mkdir dist
+          cp target/release/tedit LICENSE dist/
+          tar -czf "dist/tedit-$GITHUB_REF_NAME-${{ matrix.target }}.tar.gz" -C dist tedit LICENSE
+
+      - name: package
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item target/release/tedit.exe, LICENSE dist/
+          Compress-Archive -Path dist/* -DestinationPath "dist/tedit-$env:GITHUB_REF_NAME-${{ matrix.target }}.zip"
+
+      - name: upload
+        shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" dist/tedit-* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  macos-universal:
+    needs: draft
+    runs-on: macos-15-arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-macos-universal
+
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: fetch native libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "X86_LIB_DIR=$(sh scripts/fetch-native.sh x86_64-macos)" >> "$GITHUB_ENV"
+          echo "ARM_LIB_DIR=$(sh scripts/fetch-native.sh aarch64-macos)" >> "$GITHUB_ENV"
+
+      - name: build x86_64
+        run: cargo build --release --locked --all-features --target x86_64-apple-darwin
+        env:
+          OPENTUI_LIB_DIR: ${{ env.X86_LIB_DIR }}
+
+      - name: build aarch64
+        run: cargo build --release --locked --all-features --target aarch64-apple-darwin
+        env:
+          OPENTUI_LIB_DIR: ${{ env.ARM_LIB_DIR }}
+
+      - name: package
+        run: |
+          mkdir dist
+          lipo -create target/x86_64-apple-darwin/release/tedit target/aarch64-apple-darwin/release/tedit -output dist/tedit
+          cp LICENSE dist/
+          tar -czf "dist/tedit-$GITHUB_REF_NAME-universal-apple-darwin.tar.gz" -C dist tedit LICENSE
+
+      - name: upload
+        run: gh release upload "$GITHUB_REF_NAME" dist/tedit-* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: [build, macos-universal]
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$GITHUB_REF_NAME" --draft=false
+        env:
+          GH_TOKEN: ${{ github.token }}
