@@ -17,7 +17,14 @@ name = "tedit"
 path = "src/main.rs"
 
 [dependencies]
-opentui = { git = "https://github.com/clarkarch/opentui-fork", tag = "v0.9.13-fork.5" }
+
+# Windows release assets carry a DLL and its import library, not the static archive, so
+# Windows links dynamically and ships opentui.dll beside the binary.
+[target.'cfg(not(windows))'.dependencies]
+opentui = { git = "https://github.com/clarkarch/opentui-fork", tag = "v0.9.13-fork.5", default-features = false, features = ["static"] }
+
+[target.'cfg(windows)'.dependencies]
+opentui = { git = "https://github.com/clarkarch/opentui-fork", tag = "v0.9.13-fork.5", default-features = false }
 
 [lints.rust]
 warnings = "deny"

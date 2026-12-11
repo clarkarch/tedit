@@ -35,12 +35,18 @@ else
     mkdir -p "$dir"
 fi
 dir=$(CDPATH='' cd -- "$dir" && pwd)
+# gh and rustc on Windows need Windows paths, not MSYS ones.
+if command -v cygpath >/dev/null 2>&1; then
+    native_dir=$(cygpath -w "$dir")
+else
+    native_dir=$dir
+fi
 
 python=$(command -v python3 || command -v python)
 repo=clarkarch/opentui-fork
 release=native-latest
 
-gh release download "$release" --repo "$repo" --pattern native-artifacts.json --dir "$dir" --clobber
+gh release download "$release" --repo "$repo" --pattern native-artifacts.json --dir "$native_dir" --clobber
 
 for file in $files; do
     asset="native-$target-$file"
@@ -57,7 +63,7 @@ else:
 PY
 )
 
-    gh release download "$release" --repo "$repo" --pattern "$asset" --dir "$dir" --clobber
+    gh release download "$release" --repo "$repo" --pattern "$asset" --dir "$native_dir" --clobber
 
     if command -v sha256sum >/dev/null 2>&1; then
         actual=$(sha256sum "$dir/$asset" | cut -d' ' -f1)
@@ -73,4 +79,4 @@ PY
 done
 
 rm -f "$dir/native-artifacts.json"
-echo "$dir"
+echo "$native_dir"

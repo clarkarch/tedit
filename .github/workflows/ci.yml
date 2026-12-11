@@ -23,7 +23,7 @@ jobs:
             native: x86_64-linux
           - os: ubuntu-24.04-arm
             native: aarch64-linux
-          - os: macos-15
+          - os: macos-15-intel
             native: x86_64-macos
           - os: macos-15-arm64
             native: aarch64-macos
@@ -60,9 +60,16 @@ jobs:
       - name: release build
         run: cargo build --release --locked --all-features
 
+      - name: stage windows runtime
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cp "$OPENTUI_LIB_DIR/opentui.dll" target/release/
+
       - name: upload binary
         uses: actions/upload-artifact@v4
         with:
           name: tedit-${{ matrix.native }}
-          path: target/release/tedit*
+          path: |
+            target/release/tedit*
+            target/release/*.dll
           if-no-files-found: error
