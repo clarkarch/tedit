@@ -31,7 +31,7 @@ jobs:
             native: aarch64-windows
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.native }}
@@ -73,7 +73,7 @@ jobs:
         run: cp "$OPENTUI_LIB_DIR/opentui.dll" target/release/
 
       - name: upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: tedit-${{ matrix.native }}
           path: |
