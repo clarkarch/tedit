@@ -1,0 +1,4 @@
+/target
+.*
+!.github/
+AGENTS.local.md

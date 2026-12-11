@@ -1,0 +1,70 @@
+[package]
+name = "tedit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+description = "A terminal text editor/IDE built on OpenTUI"
+repository = "https://github.com/clarkarch/tedit"
+license = "MIT"
+publish = false
+
+[lib]
+name = "tedit"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tedit"
+path = "src/main.rs"
+
+[dependencies]
+opentui = { git = "https://github.com/clarkarch/opentui-fork", tag = "v0.9.13-fork.5" }
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused_qualifications = "deny"
+unreachable_pub = "deny"
+missing_debug_implementations = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+all = "deny"
+pedantic = "deny"
+cargo = "deny"
+# Debug prints corrupt the alternate screen mid-frame.
+print_stdout = "deny"
+print_stderr = "deny"
+
+multiple_crate_versions = { level = "allow", priority = 1 }
+
+allow_attributes_without_reason = "deny"
+arc_with_non_send_sync = { level = "deny", priority = -1 }
+as_conversions = "deny"
+await_holding_lock = { level = "deny", priority = -1 }
+dbg_macro = "deny"
+expect_used = "deny"
+fn_params_excessive_bools = "deny"
+indexing_slicing = "deny"
+mutex_atomic = "deny"
+option_option = "deny"
+panic = "deny"
+rc_buffer = "deny"
+rc_mutex = "deny"
+significant_drop_in_scrutinee = "deny"
+struct_excessive_bools = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[profile.dev]
+# Local runs stay cheap to link; line tables are enough for a backtrace.
+debug = "line-tables-only"
+
+[profile.release]
+# Stripped, single-codegen, full LTO build for distribution.
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

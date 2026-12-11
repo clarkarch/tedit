@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  RUSTDOCFLAGS: -D warnings
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+
+      - name: format
+        run: cargo fmt --check
+
+      - name: lint
+        run: cargo clippy --all-targets --all-features --locked
+
+      - name: test
+        run: cargo test --all-features --locked
+
+      - name: docs
+        run: cargo doc --no-deps --all-features --locked
+
+      - name: release build
+        run: cargo build --release --locked --all-features
+
+      - name: upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: tedit-linux-x86_64
+          path: target/release/tedit
+          if-no-files-found: error
