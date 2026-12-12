@@ -124,11 +124,3 @@ jobs:
         run: gh release upload "$GITHUB_REF_NAME" dist/tedit-* --clobber
         env:
           GH_TOKEN: ${{ github.token }}
-
-  publish:
-    needs: [build, macos-universal]
-    runs-on: ubuntu-latest
-    steps:
-      - run: gh release edit "$GITHUB_REF_NAME" --draft=false --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ github.token }}

@@ -43,3 +43,13 @@ refactor(keymap): split keymap out of main
 ```
 
 Use the body only for the why, not a replay of the diff.
+
+## Releases
+
+A `v*` tag runs `release.yml` and leaves the result as a draft. Publish it explicitly:
+
+```sh
+gh release edit v0.1.0 --draft=false
+```
+
+or run the `publish` workflow with the tag. A draft keeps assets and notes, and stays off the releases page until published.
