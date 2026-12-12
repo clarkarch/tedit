@@ -5,7 +5,7 @@ A cross-platform terminal text editor/IDE in Rust, built on the [OpenTUI fork](h
 ## Platforms
 
 Linux (x64 and arm64; glibc released, musl buildable), macOS (x64 and arm64, released as a universal binary), and
-Windows (x64 and arm64, MSVC).
+Windows (x64 and arm64, MSVC). Linux releases build on Ubuntu 22.04 so the glibc floor stays at 2.35.
 
 Only Linux commits native artifacts. On macOS and Windows, point `OPENTUI_LIB_DIR` at the fetched artifacts before building:
 
